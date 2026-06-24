@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fondements d'un nouveau gouvernement</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .tableau {
+            display: flex;
+            gap: 20px;
+        }
+
+        .colonne {
+            flex: 1;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 500px;
+        }
+
+        .colonne h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #444;
+        }
+
+        .tache {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tache h3 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #222;
+        }
+
+        .tache p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .initial {
+            border-top: 5px solid #6c757d;
+        }
+
+        .encours {
+            border-top: 5px solid #ffc107;
+        }
+
+        .terminee {
+            border-top: 5px solid #28a745;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .actions button {
+            border: none;
+            padding: 4px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .suivant {
+            background-color: #007bff;
+        }
+
+        .suivant:hover {
+            background-color: #0056b3;
+        }
+
+        .precedent {
+            background-color: #6c757d;
+        }
+
+        .precedent:hover {
+            background-color: #495057;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Fondements d'un nouveau gouvernement</h1>
+
+<div class="tableau">
+
+    <!-- INITIAL -->
+    <div class="colonne" id="initial">
+
+        <h2>Initial</h2>
+
+        <div class="tache initial" data-etat="initial">
+            <h3>
+                Rédiger une constitution
+                <span class="actions">
+                    <button class="suivant">Suivant →</button>
+                </span>
+            </h3>
+            <p>Établir les principes fondamentaux, les droits des citoyens et l'organisation des pouvoirs publics.</p>
+        </div>
+
+        <div class="tache initial" data-etat="initial">
+            <h3>
+                Définir la structure des institutions
+                <span class="actions">
+                    <button class="suivant">Suivant →</button>
+                </span>
+            </h3>
+            <p>Préciser le rôle de l'exécutif, du législatif et du judiciaire.</p>
+        </div>
+
+        <div class="tache initial" data-etat="initial">
+            <h3>
+                Mettre en place un système électoral
+                <span class="actions">
+                    <button class="suivant">Suivant →</button>
+                </span>
+            </h3>
+            <p>Déterminer les règles de vote et les modalités d'élection des représentants.</p>
+        </div>
+
+        <div class="tache initial" data-etat="initial">
+            <h3>
+                Créer les administrations publiques
+                <span class="actions">
+                    <button class="suivant">Suivant →</button>
+                </span>
+            </h3>
+            <p>Organiser les services chargés de la gestion de l'État et des politiques publiques.</p>
+        </div>
+
+        <div class="tache initial" data-etat="initial">
+            <h3>
+                Élaborer un budget national
+                <span class="actions">
+                    <button class="suivant">Suivant →</button>
+                </span>
+            </h3>
+            <p>Prévoir les ressources financières et les dépenses nécessaires au fonctionnement du pays.</p>
+        </div>
+
+    </div>
+
+    <!-- EN COURS -->
+    <div class="colonne" id="en-cours">
+        <h2>En cours</h2>
+    </div>
+
+    <!-- TERMINÉE -->
+    <div class="colonne" id="terminee">
+        <h2>Terminée</h2>
+    </div>
+
+</div>
+<script>
+const initial = document.getElementById("initial");
+const enCours = document.getElementById("en-cours");
+const terminee = document.getElementById("terminee");
+
+document.addEventListener("click", function (e) {
+
+    if (!e.target.matches(".suivant, .precedent")) return;
+
+    const tache = e.target.closest(".tache");
+
+    // SUIVANT
+    if (e.target.classList.contains("suivant")) {const initial = document.getElementById("initial");
+const enCours = document.getElementById("en-cours");
+const terminee = document.getElementById("terminee");
+
+document.addEventListener("click", function (e) {
+
+    if (!e.target.matches(".suivant, .precedent")) return;
+
+    const tache = e.target.closest(".tache");
+
+    // SUIVANT
+    if (e.target.classList.contains("suivant")) {
+
+        if (tache.parentElement.id === "initial") {
+            deplacer(tache, "encours");
+        }
+        else if (tache.parentElement.id === "en-cours") {
+            deplacer(tache, "terminee");
+        }
+    }
+
+    // PRECEDENT
+    if (e.target.classList.contains("precedent")) {
+
+        if (tache.parentElement.id === "terminee") {
+            deplacer(tache, "encours");
+        }
+        else if (tache.parentElement.id === "en-cours") {
+            deplacer(tache, "initial");
+        }
+    }
+});
+
+function deplacer(tache, etat) {
+
+    const actions = tache.querySelector(".actions");
+
+    if (etat === "initial") {
+        actions.innerHTML = `
+            <button class="suivant">Suivant →</button>
+        `;
+        initial.appendChild(tache);
+    }
+
+    if (etat === "encours") {
+        actions.innerHTML = `
+            <button class="precedent">← Précédent</button>
+            <button class="suivant">Suivant →</button>
+        `;
+        enCours.appendChild(tache);
+    }
+
+    if (etat === "terminee") {
+        actions.innerHTML = `
+            <button class="precedent">← Précédent</button>
+        `;
+        terminee.appendChild(tache);
+    }
+}
+
+        if (tache.parentElement.id === "initial") {
+            deplacer(tache, "encours");
+        }
+        else if (tache.parentElement.id === "en-cours") {
+            deplacer(tache, "terminee");
+        }
+    }
+
+    // PRECEDENT
+    if (e.target.classList.contains("precedent")) {
+
+        if (tache.parentElement.id === "terminee") {
+            deplacer(tache, "encours");
+        }
+        else if (tache.parentElement.id === "en-cours") {
+            deplacer(tache, "initial");
+        }
+    }
+});
+
+function deplacer(tache, etat) {
+
+    const actions = tache.querySelector(".actions");
+
+    if (etat === "initial") {
+        actions.innerHTML = `
+            <button class="suivant">Suivant →</button>
+        `;
+        initial.appendChild(tache);
+    }
+
+    if (etat === "encours") {
+        actions.innerHTML = `
+            <button class="precedent">← Précédent</button>
+            <button class="suivant">Suivant →</button>
+        `;
+        enCours.appendChild(tache);
+    }
+
+    if (etat === "terminee") {
+        actions.innerHTML = `
+            <button class="precedent">← Précédent</button>
+        `;
+        terminee.appendChild(tache);
+    }
+}
+</script>
+
+</body>
+</html>

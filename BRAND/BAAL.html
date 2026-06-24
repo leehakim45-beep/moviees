@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+
+
+<body>
+
+    <boutton id="monboutton">cliquer ici</boutton>
+    <p id="affichage">nombre de fois clique:0</p>
+
+    <script>
+
+      const boutton= document.getElementById("monboutton");
+      const affichage=document.getElementById("affichage");
+      let compteur=0;
+
+      boutton.addEventListener("click",()=>{
+
+       compteur++;
+       affichage.textContent="nombre de clicks:" +compteur;
+        affichage.uppercase();
+
+      });
+
+
+
+
+
+
+
+    </script>
+    
+
+    
+   
+    
+  
+</body>
+</html>

@@ -1,0 +1,59 @@
+/* Style global */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #121212;
+    color: white;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    padding-top: 50px;
+}
+
+/* Conteneur principal */
+#root {
+    width: 90%;
+    max-width: 1000px;
+    text-align: center;
+}
+
+/* Grille de films */
+.film-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.film {
+    background: #1e1e1e;
+    padding: 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.film:hover {
+    transform: scale(1.05);
+    background: #2a2a2a;
+}
+
+.film img {
+    width: 100%;
+    border-radius: 5px;
+}
+
+/* Boutons */
+button {
+    background-color: #e50914;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover {
+    background-color: #b20710;
+}

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Match - Ndakarou Stadium FIX FINAL</title>
+    <style>
+        /* --- Style Général & Arrière-plan --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: url(https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ29obDRwNTNtemR2OTVsYTZxdzl4bDd2OGRzOTV1YXZvMG1qdWZybSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1oGnHx8pkkr15UWu7P/giphy.gif) no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            gap: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 0;
+        }
+
+        /* --- Zone de Contrôle (Boutons) --- */
+        .zone-controles {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 15px;
+            background: rgba(10, 20, 38, 0.7);
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-1px); }
+        .btn-demarrer { border-color: #0055ff; color: #60a5fa; }
+        .btn-pause { border-color: #ffaa00; color: #fcd34d; }
+        .btn-recommencer { border-color: #ff3333; color: #fca5a5; }
+        .btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+        /* --- Conteneur Principal --- */
+        .conteneur-tableau {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: flex-start;
+            gap: 25px;
+            width: 100%;
+            max-width: 1300px;
+            background: rgba(10, 20, 38, 0.4); 
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px); 
+        }
+
+        /* --- Sections des Équipes --- */
+        .section-equipe {
+            flex: 1;
+            background: rgba(13, 27, 54, 0.75);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .equipe-domicile { border-top: 4px solid #0055ff; }
+        .equipe-domicile .nom-equipe { color: #2b7fff; }
+        .equipe-domicile .numero-joueur { color: #00d9ff; }
+        .equipe-domicile .titre-liste-joueurs { border-left: 3px solid #0055ff; }
+
+        .equipe-exterieur { border-top: 4px solid #ff3333; }
+        .equipe-exterieur .nom-equipe { color: #ff3333; }
+        .equipe-exterieur .numero-joueur { color: #ff5555; }
+        .equipe-exterieur .titre-liste-joueurs { border-left: 3px solid #ff3333; }
+
+        .en-tete-equipe {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .nom-equipe { font-size: 20px; font-weight: bold; text-transform: uppercase; }
+        .score-equipe { font-size: 28px; font-weight: 900; color: #fff; background: rgba(255, 255, 255, 0.15); padding: 2px 14px; border-radius: 6px; font-family: monospace; }
+
+        .titre-liste-joueurs { font-size: 11px; text-transform: uppercase; color: #a0b0c0; margin: 15px 0 6px 0; letter-spacing: 2px; font-weight: bold; padding-left: 6px; }
+        .ligne-joueur { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13.5px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .identité-joueur { display: flex; align-items: center; gap: 8px; }
+        .numero-joueur { font-weight: bold; width: 20px; font-size: 12px; }
+
+        .exclu { opacity: 0.4; text-decoration: line-through; }
+
+        /* --- Icônes Graphiques Uniformisées --- */
+        .conteneur-icones { display: flex; gap: 5px; align-items: center; }
+        .icone-but::before { content: '⚽'; font-size: 14px; }
+        
+        .icone-jaune { width: 10px; height: 14px; background-color: #ffd700; border-radius: 1px; display: inline-block; }
+        .icone-rouge { width: 10px; height: 14px; background-color: #ff3333; border-radius: 1px; display: inline-block; }
+        
+        .icone-remplacement { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; width: 14px; height: 14px; }
+        .icone-remplacement::before { content: '▲'; color: #00ff66; font-size: 8px; line-height: 6px; }
+        .icone-remplacement::after { content: '▼'; color: #ff3333; font-size: 8px; line-height: 6px; }
+
+        /* --- Section Centrale --- */
+        .section-centrale {
+            flex: 1.1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .panneau-stats {
+            width: 100%;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            color: #1a202c;
+        }
+
+        .titre-stats { text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 3px; color: #4a5568; margin-bottom: 12px; font-weight: bold; }
+        .fil-match { height: 180px; overflow-y: auto; font-size: 12px; border-top: 1px solid #edf2f7; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .log-match { padding: 6px 10px; border-radius: 5px; background: #f7fafc; border-left: 4px solid #cbd5e0; }
+        .log-match.but { background: #ecfdf5; border-left-color: #10b981; color: #065f46; font-weight: bold; }
+        .log-match.carton { background: #fffbeb; border-left-color: #f59e0b; }
+        .log-match.rouge { background: #fef2f2; border-left-color: #ef4444; }
+
+        /* - Zone Temps - */
+        .zone-chrono { display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .boite-temps { background: rgba(10, 18, 32, 0.85); border: 2px solid #cca43b; border-radius: 30px; padding: 8px 45px; text-align: center; }
+        .libelle-temps { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #a0b0c0; margin-bottom: 2px; }
+        .affichage-temps { font-size: 30px; font-weight: bold; color: #fff; text-shadow: 0 0 10px rgba(255, 51, 51, 0.6); font-family: Courier, monospace; letter-spacing: 2px; }
+        .icone-coupe { font-size: 70px; filter: drop-shadow(0px 4px 10px rgba(254, 215, 110, 0.5)); animation: battement 2s infinite ease-in-out; }
+
+        @keyframes battement { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div class="zone-controles">
+        <button id="btnDemarrer" class="btn btn-demarrer">▶ Démarrer</button>
+        <button id="btnPause" class="btn btn-pause" disabled>⏸ Pause</button>
+        <button id="btnRecommencer" class="btn btn-recommencer">🔄 Recommencer</button>
+    </div>
+
+    <div class="conteneur-tableau">
+        
+        <div class="section-equipe equipe-domicile">
+            <div class="en-tete-equipe">
+                <div class="nom-equipe">TABASKILEUH</div>
+                <div id="scoreDom" class="score-equipe">0</div>
+            </div>
+            
+            <div class="titre-liste-joueurs">Titulaires</div>
+            <div id="titulairesDom"></div>
+
+            <div class="titre-liste-joueurs">Remplaçants</div>
+            <div id="remplacantsDom"></div>
+        </div>
+
+        <div class="section-centrale">
+            <div class="panneau-stats">
+                <div class="titre-stats">🎙️ FIL DU MATCH EN DIRECT</div>
+                <div id="filMatch" class="fil-match">
+                    <div class="log-match">En attente du coup d'envoi...</div>
+                </div>
+            </div>
+
+            <div class="zone-chrono">
+                <div class="boite-temps">
+                    <div class="libelle-temps">Temps</div>
+                    <div id="chrono" class="affichage-temps">00:00</div>
+                </div>
+                <div class="icone-coupe">🏆</div>
+            </div>
+        </div>
+
+        <div class="section-equipe equipe-exterieur">
+            <div class="en-tete-equipe">
+                <div class="nom-equipe">OLYMPIQUE DEBREUKH</div>
+                <div id="scoreExt" class="score-equipe">0</div>
+            </div>
+            
+            <div class="titre-liste-joueurs">Titulaires</div>          
+            <div id="titulairesExt"></div>
+
+            <div class="titre-liste-joueurs">Remplaçants</div>
+            <div id="remplacantsExt"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- BASE DE DONNÉES UNIQUE DES JOUEURS ---
+        // J'ai combiné l'ID de l'équipe (dom ou ext) directement sur les joueurs pour éliminer les erreurs de ciblage.
+        let tousLesJoueurs = [];
+        let scoreDom = 0;
+        let scoreExt = 0;
+        let minute = 0;
+        let matchInterval = null;
+        let matchEnCours = false;
+
+        const scoreDomEl = document.getElementById('scoreDom');
+        const scoreExtEl = document.getElementById('scoreExt');
+        const chronoEl = document.getElementById('chrono');
+        const filMatchEl = document.getElementById('filMatch');
+        const btnDemarrer = document.getElementById('btnDemarrer');
+        const btnPause = document.getElementById('btnPause');
+
+        function initialiserDonnees() {
+            scoreDom = 0;
+            scoreExt = 0;
+            minute = 0;
+            
+            tousLesJoueurs = [
+                // Domicile (Tabaskileuh)
+                { id: "dom-1", num: 1, nom: "ya imam (G)", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-2", num: 2, nom: "muazzin", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-4", num: 4, nom: "boisson yi", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-5", num: 5, nom: "attaya bi", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-3", num: 3, nom: "pompitere yi", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-6", num: 6, nom: "tank xarbi", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-8", num: 8, nom: "Bopp xarbi", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-17", num: 17, nom: "abdou(c)", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-10", num: 10, nom: "hakim", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-9", num: 9, nom: "ly", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "dom-11", num: 11, nom: "l.messi", equipe: "dom", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                
+                { id: "dom-14", num: 14, nom: "s.mane", equipe: "dom", titulaire: false, actif: false, rouge: false, jaunes: 0 },
+                { id: "dom-18", num: 18, nom: "K.koulibaly", equipe: "dom", titulaire: false, actif: false, rouge: false, jaunes: 0 },
+                { id: "dom-19", num: 19, nom: "pedri", equipe: "dom", titulaire: false, actif: false, rouge: false, jaunes: 0 },
+                { id: "dom-21", num: 21, nom: "ndeweneul", equipe: "dom", titulaire: false, actif: false, rouge: false, jaunes: 0 },
+                { id: "dom-33", num: 33, nom: "exo yi (G)", equipe: "dom", titulaire: false, actif: false, rouge: false, jaunes: 0 },
+
+                // Extérieur (Olympique Debreukh)
+                { id: "ext-12", num: 12, nom: "c. aly(G)", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-2", num: 2, nom: "l.gueye", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-5", num: 5, nom: "doubi", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-4", num: 4, nom: "kiki", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-3", num: 3, nom: "badji", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-6", num: 6, nom: "aminata", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-8", num: 8, nom: "mariama", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-10", num: 10, nom: "seugne bi", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-7", num: 7, nom: "aissa", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-9", num: 9, nom: "fourneau", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                { id: "ext-11", num: 11, nom: "S. Mané", equipe: "ext", titulaire: true, actif: true, rouge: false, jaunes: 0 },
+                
+                { id: "ext-19", num: 19, nom: "teksi", equipe: "ext", titulaire: false, actif: false, rouge: false, jaunes: 0 },
+                { id: "ext-22", num: 22, nom: "break", equipe: "ext", titulaire: false, actif: false, rouge: false, jaunes: 0 },
+                { id: "ext-14", num: 14, nom: "java", equipe: "ext", titulaire: false, actif: false, rouge: false, jaunes: 0 },
+                { id: "ext-25", num: 25, nom: "script", equipe: "ext", titulaire: false, actif: false, rouge: false, jaunes: 0 },
+                { id: "ext-13", num: 13, nom: "sant yalla (G)", equipe: "ext", titulaire: false, actif: false, rouge: false, jaunes: 0 }
+            ];
+        }
+
+        // --- GÉNÉRons le  HTML DES LISTES ---
+        function dessinerEquipes() {
+            const genererHTML = (liste) => liste.map(j => `
+                <div class="ligne-joueur" id="L-${j.id}">
+                    <div class="identité-joueur">
+                        <span class="numero-joueur">${j.num}</span> ${j.nom}
+                    </div>
+                    <div class="conteneur-icones" id="icones-${j.id}"></div>
+                </div>
+            `).join('');
+
+            document.getElementById('titulairesDom').innerHTML = genererHTML(tousLesJoueurs.filter(j => j.equipe === 'dom' && j.titulaire));
+            document.getElementById('remplacantsDom').innerHTML = genererHTML(tousLesJoueurs.filter(j => j.equipe === 'dom' && !j.titulaire));
+            document.getElementById('titulairesExt').innerHTML = genererHTML(tousLesJoueurs.filter(j => j.equipe === 'ext' && j.titulaire));
+            document.getElementById('remplacantsExt').innerHTML = genererHTML(tousLesJoueurs.filter(j => j.equipe === 'ext' && !j.titulaire));
+        }
+
+        // --- MOTEUR DES FAITS DE JEUX ---
+        function executerEvenement(min) {
+            const tirage = Math.random();
+            
+            // On ne sélectionne QUE les joueurs présents actuellement sur le terrain et pas exclusss
+            const joueursDispo = tousLesJoueurs.filter(j => j.actif && !j.rouge);
+            if (joueursDispo.length === 0) return;
+
+            const joueurChoisi = joueursDispo[Math.floor(Math.random() * joueursDispo.length)];
+            const zoneIcones = document.getElementById(`icones-${joueurChoisi.id}`);
+            const nomEquipe = joueurChoisi.equipe === "dom" ? "TABASKILEUH" : "OLYMPIQUE DEBREUKH";
+
+            let logMessage = "";
+            let logType = "";
+
+            // 1. ÉVÉNEMENT : ⚽ BUT (Sécurité absolue de calcul)
+            if (tirage < 0.06) { 
+                if (joueurChoisi.equipe === "dom") {
+                    scoreDom++;
+                    scoreDomEl.textContent = scoreDom; // Met à jour le compteur DOMICILE en haut
+                } else {
+                    scoreExt++;
+                    scoreExtEl.textContent = scoreExt; // Met à jour le compteur EXTÉRIEUR en haut
+                }
+                
+                // Ajout de l'icône ballon dans la ligne du joueur exact
+                if (zoneIcones) zoneIcones.innerHTML += `<span class="icone-but" title="But"></span>`;
+                
+                logMessage = `⚽ <strong>GOAL VÉRIFIÉ !</strong> ${joueurChoisi.nom} marque pour ${nomEquipe} !`;
+                logType = "but";
+            } 
+            // 2. ÉVÉNEMENT : 🟨 CARTON JAUNE / DEUXIÈME JAUNE
+            else if (tirage < 0.13) { 
+                if (joueurChoisi.jaunes === 0) {
+                    joueurChoisi.jaunes = 1;
+                    if (zoneIcones) zoneIcones.innerHTML += `<span class="icone-jaune"></span>`;
+                    logMessage = `🟨 Carton jaune pour ${joueurChoisi.nom} (${nomEquipe}).`;
+                    logType = "carton";
+                } else if (joueurChoisi.jaunes === 1) {
+                    joueurChoisi.jaunes = 2;
+                    joueurChoisi.rouge = true;
+                    joueurChoisi.actif = false;
+                    if (zoneIcones) zoneIcones.innerHTML += `<span class="icone-rouge" title="Exclusion"></span>`;
+                    document.getElementById(`L-${joueurChoisi.id}`).classList.add('exclu');
+                    logMessage = `🟥 <strong>DEUXIÈME JAUNE ! Exclusion pour ${joueurChoisi.nom}</strong> (${nomEquipe}) !`;
+                    logType = "rouge";
+                }
+            } 
+            // 3. ÉVÉNEMENT : 🟥 ROUGE DIRECT
+            else if (tirage < 0.15) { 
+                joueurChoisi.rouge = true;
+                joueurChoisi.actif = false;
+                if (zoneIcones) zoneIcones.innerHTML += `<span class="icone-rouge"></span>`;
+                document.getElementById(`L-${joueurChoisi.id}`).classList.add('exclu');
+                logMessage = `🟥 <strong>ROUGE DIRECT !</strong> ${joueurChoisi.nom} (${nomEquipe}) rentre aux vestiaires !`;
+                logType = "rouge";
+            } 
+            // 4. ÉVÉNEMENT : 🔄 REMPLACEMENT STRICT
+            else if (tirage < 0.22) {
+                // Trouver les remplaçants disponibles de la MÊME équipe qui n'ont jamais joué
+                const bancDispo = tousLesJoueurs.filter(j => j.equipe === joueurChoisi.equipe && !j.titulaire && !j.actif && !j.rouge && j.jaunes === 0);
+                
+                if (bancDispo.length > 0) {
+                    const remplaçant = bancDispo[Math.floor(Math.random() * bancDispo.length)];
+                    
+                    // Sortant devient inactif, Entrant devient actif sur le terrain
+                    joueurChoisi.actif = false;
+                    remplaçant.actif = true;
+
+                    const zoneIconeSortant = document.getElementById(`icones-${joueurChoisi.id}`);
+                    const zoneIconeEntrant = document.getElementById(`icones-${remplaçant.id}`);
+
+                    if (zoneIconeSortant && !zoneIconeSortant.querySelector('.icone-remplacement')) {
+                        zoneIconeSortant.innerHTML += `<span class="icone-remplacement"></span>`;
+                    }
+                    if (zoneIconeEntrant && !zoneIconeEntrant.querySelector('.icone-remplacement')) {
+                        zoneIconeEntrant.innerHTML += `<span class="icone-remplacement"></span>`;
+                    }
+
+                    logMessage = `🔄 <strong>Changement :</strong> ${remplaçant.nom} entre à la place de ${joueurChoisi.nom} (${nomEquipe}).`;
+                }
+            }
+
+            // Injection immédiate dans le panneau central
+            if (logMessage) {
+                const log = document.createElement('div');
+                log.className = `log-match ${logType}`;
+                log.innerHTML = `<strong>${min}'</strong> - ${logMessage}`;
+                filMatchEl.prepend(log);
+            }
+        }
+
+        // --- TICK DU CHRONO ---
+        function tick() {
+            minute++;
+            chronoEl.textContent = `${minute.toString().padStart(2, '0')}:00`;
+
+            if (minute === 45) {
+                ajouterLogSysteme("⏸️ Mi-temps au Ndakarou Stadium ! Les entraîneurs revoient la tactique.");
+            }
+
+            executerEvenement(minute);
+
+            if (minute >= 90) {
+                clearInterval(matchInterval);
+                matchEnCours = false;
+                ajouterLogSysteme(`🏁 <strong>FIN DU MATCH SCORE OFFICIEL :</strong> TABASKILEUH ${scoreDom} - ${scoreExt} OLYMPIQUE DEBREUKH`);
+                btnDemarrer.disabled = true;
+                btnPause.disabled = true;
+            }
+        }
+
+        function ajouterLogSysteme(msg) {
+            const log = document.createElement('div');
+            log.className = 'log-match';
+            log.style.background = '#edf2f7';
+            log.style.fontWeight = 'bold';
+            log.innerHTML = msg;
+            filMatchEl.prepend(log);
+        }
+
+        // --- LISTENERS BOUTONS ---
+        btnDemarrer.addEventListener('click', () => {
+            if (!matchEnCours) {
+                matchEnCours = true;
+                if (minute === 0) {
+                    filMatchEl.innerHTML = "";
+                    ajouterLogSysteme("🌱 Le coup d'envoi est donné ! Bon match à tous !");
+                }
+                matchInterval = setInterval(tick, 1000);
+                btnDemarrer.disabled = true;
+                btnPause.disabled = false;
+            }
+        });
+
+        btnPause.addEventListener('click', () => {
+            if (matchEnCours) {
+                clearInterval(matchInterval);
+                matchEnCours = false;
+                ajouterLogSysteme("⏸️ Le jeu est interrompu par l'arbitre.");
+                btnDemarrer.disabled = false;
+                btnPause.disabled = true;
+            }
+        });
+
+        btnRecommencer.addEventListener('click', () => {
+            clearInterval(matchInterval);
+            matchEnCours = false;
+            chronoEl.textContent = "00:00";
+            scoreDomEl.textContent = "0";
+            scoreExtEl.textContent = "0";
+            filMatchEl.innerHTML = '<div class="log-match">Les compteurs sont remis à zéro. Prêt pour le match...</div>';
+            
+            initialiserDonnees();
+            dessinerEquipes();
+            
+            btnDemarrer.disabled = false;
+            btnPause.disabled = true;
+        });
+
+        // Premier chargement
+        initialiserDonnees();
+        dessinerEquipes();
+    </script>
+</body>
+</html>
